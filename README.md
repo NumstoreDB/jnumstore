@@ -12,7 +12,7 @@ both x86_64 and arm64, so there is nothing else to install.
 ```groovy
 repositories {
     maven {
-        url = uri('https://maven.pkg.github.com/lincketheo/jnumstore')
+        url = uri('https://maven.pkg.github.com/NumstoreDB/jnumstore')
         credentials { // GitHub Packages needs a token with read:packages
             username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
             password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
@@ -110,7 +110,7 @@ You need JDK 17+, CMake 3.20+ and a C/C++ compiler (Xcode command line tools,
 GCC or Clang, or Visual Studio). Numstore is a git submodule:
 
 ```sh
-git clone --recurse-submodules https://github.com/lincketheo/jnumstore.git
+git clone --recurse-submodules https://github.com/NumstoreDB/jnumstore.git
 cd jnumstore
 ./gradlew build                  # builds numstore_jni for this machine, runs tests
 ./gradlew publishToMavenLocal    # installs to ~/.m2

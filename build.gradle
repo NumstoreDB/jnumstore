@@ -113,7 +113,7 @@ publishing {
             pom {
                 name = 'jnumstore'
                 description = 'Java bindings for the Numstore database'
-                url = 'https://github.com/lincketheo/jnumstore'
+                url = 'https://github.com/NumstoreDB/jnumstore'
                 licenses {
                     license {
                         name = 'The Apache License, Version 2.0'
@@ -127,9 +127,9 @@ publishing {
                     }
                 }
                 scm {
-                    url = 'https://github.com/lincketheo/jnumstore'
-                    connection = 'scm:git:https://github.com/lincketheo/jnumstore.git'
-                    developerConnection = 'scm:git:ssh://git@github.com/lincketheo/jnumstore.git'
+                    url = 'https://github.com/NumstoreDB/jnumstore'
+                    connection = 'scm:git:https://github.com/NumstoreDB/jnumstore.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/NumstoreDB/jnumstore.git'
                 }
             }
         }
@@ -137,7 +137,7 @@ publishing {
     repositories {
         maven {
             name = 'GitHubPackages'
-            url = uri('https://maven.pkg.github.com/lincketheo/jnumstore')
+            url = uri("https://maven.pkg.github.com/${System.getenv('GITHUB_REPOSITORY') ?: 'NumstoreDB/jnumstore'}")
             credentials {
                 username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
                 password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
