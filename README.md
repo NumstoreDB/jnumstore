@@ -15,7 +15,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.numstore:jnumstore:0.1.0'
+    implementation 'org.numstore:jnumstore:0.1.1'
 }
 ```
 
