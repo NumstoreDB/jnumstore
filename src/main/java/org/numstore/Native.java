@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 import java.io.IOException;
 import java.io.InputStream;

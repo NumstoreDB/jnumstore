@@ -51,7 +51,6 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -77,8 +76,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Publish to GitHub Packages
-        run: ./gradlew build publish -PnativeLibsDir="$PWD/natives" -Pversion="${GITHUB_REF_NAME#v}"
+      - name: Publish to Maven Central
+        run: ./gradlew build publishAndReleaseToMavenCentral -PnativeLibsDir="$PWD/natives" -Pversion="${GITHUB_REF_NAME#v}"
         env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}

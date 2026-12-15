@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 /** Thrown when numstore rejects a query or an operation fails. The message comes from numstore. */
 public class NumstoreException extends RuntimeException {

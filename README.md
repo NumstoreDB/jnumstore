@@ -11,24 +11,18 @@ both x86_64 and arm64, so there is nothing else to install.
 
 ```groovy
 repositories {
-    maven {
-        url = uri('https://maven.pkg.github.com/NumstoreDB/jnumstore')
-        credentials { // GitHub Packages needs a token with read:packages
-            username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-            password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-        }
-    }
+    mavenCentral()
 }
 
 dependencies {
-    implementation 'com.numstore:jnumstore:0.1.0'
+    implementation 'org.numstore:jnumstore:0.1.0'
 }
 ```
 
 ## Quick start
 
 ```java
-import com.numstore.Database;
+import org.numstore.Database;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 

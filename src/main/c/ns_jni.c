@@ -1,4 +1,4 @@
-#include "com_numstore_Native.h"
+#include "org_numstore_Native.h"
 
 #include <jni.h>
 
@@ -54,7 +54,7 @@ new_jstring_from_len (JNIEnv *env, const char *data, size_t len)
 static void
 _jni_throw (JNIEnv *env, const char *msg)
 {
-  jclass cls = (*env)->FindClass (env, "com/numstore/NumstoreException");
+  jclass cls = (*env)->FindClass (env, "org/numstore/NumstoreException");
   if (cls != NULL) {
     (*env)
         ->ThrowNew (env, cls, (msg != NULL && msg[0] != '\0') ? msg : "numstore operation failed");
@@ -155,7 +155,7 @@ _jni_db_close (struct nsdb *db)
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_open (JNIEnv *env, jclass cls, jstring jpath)
+Java_org_numstore_Native_open (JNIEnv *env, jclass cls, jstring jpath)
 {
   (void)cls;
   const char *path = (*env)->GetStringUTFChars (env, jpath, NULL);
@@ -175,7 +175,7 @@ Java_com_numstore_Native_open (JNIEnv *env, jclass cls, jstring jpath)
 }
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_close (JNIEnv *env, jclass cls, jlong jdb)
+Java_org_numstore_Native_close (JNIEnv *env, jclass cls, jlong jdb)
 {
   (void)cls;
   struct nsdb *ns = to_ptr (jdb);
@@ -187,7 +187,7 @@ Java_com_numstore_Native_close (JNIEnv *env, jclass cls, jlong jdb)
 //////////////////////////////// Transactions
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_begin (JNIEnv *env, jclass cls, jlong jdb)
+Java_org_numstore_Native_begin (JNIEnv *env, jclass cls, jlong jdb)
 {
   (void)cls;
   struct nsdb     *ns  = to_ptr (jdb);
@@ -201,7 +201,7 @@ Java_com_numstore_Native_begin (JNIEnv *env, jclass cls, jlong jdb)
 }
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_commit (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
+Java_org_numstore_Native_commit (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
 {
   (void)cls;
   struct nsdb     *db  = to_ptr (jdb);
@@ -212,7 +212,7 @@ Java_com_numstore_Native_commit (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
 }
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_rollback (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
+Java_org_numstore_Native_rollback (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
 {
   (void)cls;
   struct nsdb     *db  = to_ptr (jdb);
@@ -262,7 +262,7 @@ jni_visit_var_consumer (struct variable *_var, void *_ctx, error *e)
 }
 
 JNIEXPORT jlongArray JNICALL
-Java_com_numstore_Native_getAllVars (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
+Java_org_numstore_Native_getAllVars (JNIEnv *env, jclass cls, jlong jdb, jlong jtxn)
 {
   (void)cls;
   (void)jtxn;
@@ -304,7 +304,7 @@ Java_com_numstore_Native_getAllVars (JNIEnv *env, jclass cls, jlong jdb, jlong j
 //////////////////////////////// Plans
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_planCreate (JNIEnv *env, jclass cls, jlong jdb, jstring jquery)
+Java_org_numstore_Native_planCreate (JNIEnv *env, jclass cls, jlong jdb, jstring jquery)
 {
   (void)cls;
   struct nsdb *db    = to_ptr (jdb);
@@ -327,7 +327,7 @@ Java_com_numstore_Native_planCreate (JNIEnv *env, jclass cls, jlong jdb, jstring
 }
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_planClose (JNIEnv *env, jclass cls, jlong jplan)
+Java_org_numstore_Native_planClose (JNIEnv *env, jclass cls, jlong jplan)
 {
   (void)env;
   (void)cls;
@@ -336,7 +336,7 @@ Java_com_numstore_Native_planClose (JNIEnv *env, jclass cls, jlong jplan)
 }
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_planExecute (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
+Java_org_numstore_Native_planExecute (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
 {
   (void)cls;
   struct nsdb_plan *plan = to_ptr (jplan);
@@ -348,7 +348,7 @@ Java_com_numstore_Native_planExecute (JNIEnv *env, jclass cls, jlong jplan, jlon
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_planGetVar (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
+Java_org_numstore_Native_planGetVar (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
 {
   (void)cls;
   struct nsdb_plan *plan = to_ptr (jplan);
@@ -363,7 +363,7 @@ Java_com_numstore_Native_planGetVar (JNIEnv *env, jclass cls, jlong jplan, jlong
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_planRead (
+Java_org_numstore_Native_planRead (
     JNIEnv    *env,
     jclass     cls,
     jlong      jplan,
@@ -393,7 +393,7 @@ Java_com_numstore_Native_planRead (
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_com_numstore_Native_planReadMalloc (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
+Java_org_numstore_Native_planReadMalloc (JNIEnv *env, jclass cls, jlong jplan, jlong jtxn)
 {
   (void)cls;
   struct nsdb_plan *plan = to_ptr (jplan);
@@ -425,7 +425,7 @@ Java_com_numstore_Native_planReadMalloc (JNIEnv *env, jclass cls, jlong jplan, j
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_planWrite (
+Java_org_numstore_Native_planWrite (
     JNIEnv    *env,
     jclass     cls,
     jlong      jplan,
@@ -457,7 +457,7 @@ Java_com_numstore_Native_planWrite (
 //////////////////////////////// Variables
 
 JNIEXPORT void JNICALL
-Java_com_numstore_Native_varFree (JNIEnv *env, jclass cls, jlong jvar)
+Java_org_numstore_Native_varFree (JNIEnv *env, jclass cls, jlong jvar)
 {
   (void)env;
   (void)cls;
@@ -466,7 +466,7 @@ Java_com_numstore_Native_varFree (JNIEnv *env, jclass cls, jlong jvar)
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_numstore_Native_varName (JNIEnv *env, jclass cls, jlong jvar)
+Java_org_numstore_Native_varName (JNIEnv *env, jclass cls, jlong jvar)
 {
   (void)cls;
   struct nsdb_var *var  = to_ptr (jvar);
@@ -475,7 +475,7 @@ Java_com_numstore_Native_varName (JNIEnv *env, jclass cls, jlong jvar)
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_varLength (JNIEnv *env, jclass cls, jlong jvar)
+Java_org_numstore_Native_varLength (JNIEnv *env, jclass cls, jlong jvar)
 {
   (void)env;
   (void)cls;
@@ -484,7 +484,7 @@ Java_com_numstore_Native_varLength (JNIEnv *env, jclass cls, jlong jvar)
 }
 
 JNIEXPORT jlong JNICALL
-Java_com_numstore_Native_varTsize (JNIEnv *env, jclass cls, jlong jvar)
+Java_org_numstore_Native_varTsize (JNIEnv *env, jclass cls, jlong jvar)
 {
   (void)cls;
   struct nsdb_var *var = to_ptr (jvar);
@@ -497,7 +497,7 @@ Java_com_numstore_Native_varTsize (JNIEnv *env, jclass cls, jlong jvar)
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_numstore_Native_varType (JNIEnv *env, jclass cls, jlong jvar)
+Java_org_numstore_Native_varType (JNIEnv *env, jclass cls, jlong jvar)
 {
   (void)cls;
   struct nsdb_var *var = to_ptr (jvar);

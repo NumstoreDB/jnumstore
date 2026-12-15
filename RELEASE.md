@@ -1,14 +1,18 @@
 # Release
 
+Releases go to Maven Central. A version on Central is permanent: it can
+not be deleted or replaced.
+
 1. `git submodule status` shows a Numstore commit that is pushed to
    `NumstoreDB/Numstore`. CI cannot check out an unpushed commit.
 2. `./gradlew format build` passes.
 3. Set the version in the `README.md` dependency line to `X.Y.Z`.
 4. Commit and push to `main`. Wait for CI to pass on every platform.
 5. Create the release: `gh release create vX.Y.Z --generate-notes`
-6. Check that the `Publish` workflow passes and that `X.Y.Z` shows under
-   Packages on GitHub. The `Check every platform is there` step lists the
-   native libraries that went into the jar.
+6. Check that the `Publish` workflow passes. The `Check every platform is
+   there` step lists the native libraries that went into the jar. The
+   version shows on https://central.sonatype.com/artifact/org.numstore/jnumstore
+   after 10-30 minutes.
 
 ## If the release fails
 
@@ -30,15 +34,27 @@ change what the tag points to, so you usually move the tag too.
 4. Fix the problem, commit, push to `main` and wait for CI to pass.
 5. Create the release again: `gh release create vX.Y.Z --generate-notes`
 
-If the publish step got as far as uploading `X.Y.Z`, GitHub Packages rejects
-a second upload of the same version (409 Conflict). Delete that version
-first, or release `X.Y.Z+1` instead:
+If `X.Y.Z` already shows on Maven Central, you can not publish it again.
+Release `X.Y.Z+1` instead. If the upload failed or did not release, check
+Deployments on central.sonatype.com and drop the failed deployment before
+you try again.
+
+## Manual release
+
+Needs `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey`
+and `signingInMemoryKeyPassword` in `~/.gradle/gradle.properties`. A local
+build only bundles the native library for this machine, so pass a directory
+with every platform (see `build.gradle`):
 
 ```sh
-gh api /orgs/NumstoreDB/packages/maven/com.numstore.jnumstore/versions \
-  --jq '.[] | "\(.id) \(.name)"'
-gh api -X DELETE /orgs/NumstoreDB/packages/maven/com.numstore.jnumstore/versions/<version-id>
+./gradlew publishToMavenCentral -PnativeLibsDir=natives -Pversion=X.Y.Z
 ```
 
-Deleting a package version needs a token with `delete:packages`
-(`gh auth refresh -s read:packages,delete:packages`).
+This uploads only. Check the upload under Deployments on
+central.sonatype.com, then click Publish.
+
+## CI secrets
+
+The `Publish` workflow needs these repository secrets:
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` (the
+armored private key, line breaks kept), `SIGNING_KEY_PASSWORD`.

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 # Builds numstore_jni, the native half of jnumstore. Gradle drives this build
 # (see build.gradle). It passes:
-#   JNI_HEADER_DIR   - where javac -h wrote com_numstore_Native.h
+#   JNI_HEADER_DIR   - where javac -h wrote org_numstore_Native.h
 #   JAVA_HOME        - the JDK whose include/ has jni.h
 # Must come before project(). Without it the library only loads on the macOS
 # version that built it.

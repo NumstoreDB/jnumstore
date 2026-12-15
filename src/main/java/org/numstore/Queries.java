@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 /**
  * One-shot queries: each method compiles a plan, runs it once and closes it.

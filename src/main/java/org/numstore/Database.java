@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 import java.nio.file.Path;
 import java.util.ArrayList;

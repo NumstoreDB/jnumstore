@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 /**
  * A compiled query from {@link Database#plan(String)}.

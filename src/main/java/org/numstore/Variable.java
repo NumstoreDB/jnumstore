@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 /**
  * A snapshot of a variable's metadata.

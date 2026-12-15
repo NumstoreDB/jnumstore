@@ -1,4 +1,4 @@
-package com.numstore;
+package org.numstore;
 
 /**
  * A transaction from {@link Database#begin()}.
