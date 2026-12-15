@@ -1,0 +1,3 @@
+[submodule "numstore"]
+	path = numstore
+	url = https://github.com/NumstoreDB/Numstore.git

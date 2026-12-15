@@ -1,0 +1,84 @@
+name: Publish
+
+# Create a GitHub release with a tag like v0.1.0 to publish version 0.1.0.
+#
+# Each platform builds and tests its own numstore_jni. The publish job then
+# bundles all of them into one jar.
+on:
+  release:
+    types: [ published ]
+
+jobs:
+  natives:
+    name: native ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: true
+      matrix:
+        os:
+          - ubuntu-22.04
+          - ubuntu-22.04-arm
+          - macos-15-intel
+          - macos-15
+          - windows-latest
+          - windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test and stage numstore_jni
+        run: ./gradlew build stageNative
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: build/natives/
+          if-no-files-found: error
+
+  publish:
+    needs: natives
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: natives
+          merge-multiple: true
+
+      - name: Check every platform is there
+        run: |
+          find natives -type f | sort
+          for f in linux-x86_64/libnumstore_jni.so linux-aarch64/libnumstore_jni.so \
+                   macos-x86_64/libnumstore_jni.dylib macos-aarch64/libnumstore_jni.dylib \
+                   windows-x86_64/numstore_jni.dll windows-aarch64/numstore_jni.dll; do
+            test -f "natives/$f" || { echo "missing natives/$f"; exit 1; }
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish to GitHub Packages
+        run: ./gradlew build publish -PnativeLibsDir="$PWD/natives" -Pversion="${GITHUB_REF_NAME#v}"
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

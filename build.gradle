@@ -1,0 +1,171 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'com.diffplug.spotless' version '7.0.2'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+//////////////////////////////// Native library
+
+// The jar carries one numstore_jni per platform, at
+// META-INF/native/<os>-<arch>/<lib>. Native.java picks the right one.
+//
+// By default the build compiles numstore_jni for this machine only. To build
+// a jar with every platform, pass a directory laid out like META-INF/native:
+//   ./gradlew build -PnativeLibsDir=natives
+
+static String hostPlatform() {
+    def osName = System.getProperty('os.name').toLowerCase()
+    def archName = System.getProperty('os.arch').toLowerCase()
+    def os = osName.contains('mac') ? 'macos' : osName.contains('win') ? 'windows' : 'linux'
+    def arch = (archName == 'aarch64' || archName == 'arm64') ? 'aarch64' : 'x86_64'
+    return "${os}-${arch}"
+}
+
+def jniHeaderDir = layout.buildDirectory.dir('generated/jni')
+def cmakeDir = layout.buildDirectory.dir('cmake')
+def prebuiltNatives = findProperty('nativeLibsDir')
+
+tasks.named('compileJava', JavaCompile) {
+    options.headerOutputDirectory.set(jniHeaderDir)
+}
+
+tasks.register('configureNative', Exec) {
+    group = 'native'
+    description = 'Configures the CMake build of numstore_jni.'
+    onlyIf { !cmakeDir.get().file('CMakeCache.txt').asFile.exists() }
+    commandLine 'cmake', '-S', projectDir, '-B', cmakeDir.get().asFile,
+            '-DCMAKE_BUILD_TYPE=Release',
+            // Forward slashes: CMake reads backslashes as escapes
+            "-DJNI_HEADER_DIR=${jniHeaderDir.get().asFile.path.replace('\\', '/')}",
+            "-DJAVA_HOME=${System.getProperty('java.home').replace('\\', '/')}"
+}
+
+tasks.register('buildNative', Exec) {
+    group = 'native'
+    description = 'Builds numstore_jni for this machine into build/cmake/native.'
+    dependsOn 'compileJava', 'configureNative'
+    commandLine 'cmake', '--build', cmakeDir.get().asFile,
+            '--config', 'Release', '--target', 'numstore_jni', '--parallel'
+}
+
+// CI runs this on each platform, then hands the results to -PnativeLibsDir
+tasks.register('stageNative', Copy) {
+    group = 'native'
+    description = 'Copies numstore_jni to build/natives/<os>-<arch>/.'
+    dependsOn 'buildNative'
+    from(cmakeDir.map { it.dir('native') }) {
+        include '*numstore_jni.dylib', '*numstore_jni.so', '*numstore_jni.dll'
+    }
+    into layout.buildDirectory.dir("natives/${hostPlatform()}")
+}
+
+tasks.named('processResources', ProcessResources) {
+    if (prebuiltNatives) {
+        from(file(prebuiltNatives)) {
+            into 'META-INF/native'
+        }
+    } else {
+        dependsOn 'buildNative'
+        from(cmakeDir.map { it.dir('native') }) {
+            include '*numstore_jni.dylib', '*numstore_jni.so', '*numstore_jni.dll'
+            into "META-INF/native/${hostPlatform()}"
+        }
+    }
+    doLast {
+        def nativeDir = new File(destinationDir, 'META-INF/native')
+        def libs = fileTree(nativeDir).files
+        if (libs.isEmpty()) {
+            throw new GradleException("no numstore_jni library was bundled into ${nativeDir}")
+        }
+        libs.each { logger.lifecycle("bundled ${nativeDir.toPath().relativize(it.toPath())}") }
+    }
+}
+
+//////////////////////////////// Publishing
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            pom {
+                name = 'jnumstore'
+                description = 'Java bindings for the Numstore database'
+                url = 'https://github.com/lincketheo/jnumstore'
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'lincketheo'
+                        name = 'Theo Lincke'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/lincketheo/jnumstore'
+                    connection = 'scm:git:https://github.com/lincketheo/jnumstore.git'
+                    developerConnection = 'scm:git:ssh://git@github.com/lincketheo/jnumstore.git'
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'GitHubPackages'
+            url = uri('https://maven.pkg.github.com/lincketheo/jnumstore')
+            credentials {
+                username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+                password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+            }
+        }
+    }
+}
+
+//////////////////////////////// Formatting
+
+spotless {
+    // Do not fail `./gradlew build` on formatting. Run `./gradlew spotlessCheck` to check.
+    enforceCheck = false
+    java {
+        target 'src/**/*.java'
+        palantirJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+tasks.register('format') {
+    group = 'formatting'
+    description = 'Formats all Java sources (alias for spotlessApply).'
+    dependsOn 'spotlessApply'
+}
+
+javadoc {
+    options.addStringOption('Xdoclint:all,-missing', '-quiet')
+}
